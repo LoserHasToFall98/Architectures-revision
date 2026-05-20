@@ -10,10 +10,23 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tc.architectures.network.Product
 import com.tc.architectures.network.ProductNetwork
+import com.tc.architectures.presenter.MainInteractor
+import com.tc.architectures.presenter.ProductsPresenter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), MainInteractor {
+    /**
+     * MVP -> Model view Presenter
+     * Model -> Business logic , data source
+     * View -> XML or Compose + Activity
+     * Presenter  -> seperates activity from interacting with model layer directly
+     *
+     */
+
+    private val productsPresenter by lazy {
+        ProductsPresenter(this)
+    }
 
     private val mTitleTv by lazy {
         findViewById<TextView>(R.id.textView)
@@ -43,7 +56,6 @@ class MainActivity : ComponentActivity() {
         mProductsListView.layoutManager =
             LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
 
-
         mProductsListView.adapter = productsAdapter
 
         productsAdapter.products.add(
@@ -51,23 +63,18 @@ class MainActivity : ComponentActivity() {
         )
 
         mBtn.setOnClickListener {
-            lifecycleScope.launch {
-                try {
-                    val products = ProductNetwork.productsApi.getAllProducts()
-
-                    productsAdapter.products.clear()
-                    productsAdapter.products.addAll(products)
-                    productsAdapter.notifyDataSetChanged()
-                }
-                catch (e : Exception){
-                    mTitleTv.setText("Error ${e.message}")
-                }
-
-            }
-
+            productsPresenter.getAllProducts(lifecycleScope)
         }
 
+    }
 
+    override fun onProductsFetched(products: List<Product>) {
+        productsAdapter.products.clear()
+        productsAdapter.products.addAll(products)
+        productsAdapter.notifyDataSetChanged()
+    }
 
+    override fun onErrorLoadingProducts(msg: String) {
+        mTitleTv.setText("Error ${msg}")
     }
 }
