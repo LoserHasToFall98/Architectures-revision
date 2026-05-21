@@ -1,4 +1,4 @@
-package com.tc.architectures
+package com.tc.architectures.products.adapter
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,7 +6,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.tc.architectures.network.Product
+import com.tc.architectures.R
+import com.tc.architectures.products.Product
 
 class ProductsAdapter(val products : MutableList<Product>) : RecyclerView.Adapter<ProductsAdapter.ProductVH>() {
     override fun onCreateViewHolder(

@@ -1,4 +1,4 @@
-package com.tc.architectures.network
+package com.tc.architectures.products
 
 /**
  * {

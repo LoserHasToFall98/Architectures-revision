@@ -4,77 +4,42 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.lifecycleScope
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.tc.architectures.network.Product
-import com.tc.architectures.network.ProductNetwork
-import com.tc.architectures.presenter.MainInteractor
-import com.tc.architectures.presenter.ProductsPresenter
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import com.tc.architectures.products.adapter.ProductsAdapter
+import com.tc.architectures.products.Product
+import com.tc.architectures.products.ProductsResponse
+import com.tc.architectures.products.viewmodels.ProductsViewmodel
+import com.tc.architectures.statemachine.StateMacViewmodel
+import com.tc.architectures.statemachine.StateMachine
 
-class MainActivity : ComponentActivity(), MainInteractor {
+class MainActivity : ComponentActivity() {
     /**
-     * MVP -> Model view Presenter
+     * MVI -> Model-View-Intent
      * Model -> Business logic , data source
      * View -> XML or Compose + Activity
-     * Presenter  -> seperates activity from interacting with model layer directly
+     * Viewmodel  -> seperates activity from interacting with model layer directly,
+     *  -> holds ui state, does not keep any reference of your activity [as in case of MVP]
+     *
      *
      */
 
-    private val productsPresenter by lazy {
-        ProductsPresenter(this)
-    }
 
-    private val mTitleTv by lazy {
-        findViewById<TextView>(R.id.textView)
-    }
-
-    private val mStatus by lazy {
-        findViewById<TextView>(R.id.status)
-    }
-
-    private val mProductsListView by lazy {
-        findViewById<RecyclerView>(R.id.recyclerView)
-    }
-
-    private val productsAdapter by lazy {
-        ProductsAdapter(mutableListOf())
-    }
-
-    private val mBtn by lazy {
-        findViewById<Button>(R.id.btn)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-
-        mProductsListView.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
-
-        mProductsListView.adapter = productsAdapter
-
-        productsAdapter.products.add(
-            Product(1, "Demo product", "Demoeed", "xyz", "zzzz")
-        )
-
-        mBtn.setOnClickListener {
-            productsPresenter.getAllProducts(lifecycleScope)
+        setContent {
+            val stateVm by viewModels<StateMacViewmodel>()
+            StateMachine(Modifier.fillMaxSize(), stateVm)
         }
-
     }
 
-    override fun onProductsFetched(products: List<Product>) {
-        productsAdapter.products.clear()
-        productsAdapter.products.addAll(products)
-        productsAdapter.notifyDataSetChanged()
-    }
 
-    override fun onErrorLoadingProducts(msg: String) {
-        mTitleTv.setText("Error ${msg}")
-    }
+
 }

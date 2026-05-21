@@ -1,5 +1,6 @@
-package com.tc.architectures.network
+package com.tc.architectures.products.network
 
+import com.tc.architectures.products.network.ProductsApi
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.create

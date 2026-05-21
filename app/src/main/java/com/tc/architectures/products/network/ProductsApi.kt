@@ -1,5 +1,6 @@
-package com.tc.architectures.network
+package com.tc.architectures.products.network
 
+import com.tc.architectures.products.Product
 import retrofit2.http.GET
 
 interface ProductsApi {
