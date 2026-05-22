@@ -21,3 +21,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Architectures"
 include(":app")
+include(":feature:products")
+include(":feature:domain")
+include(":feature:ui")
+include(":feature:data")
